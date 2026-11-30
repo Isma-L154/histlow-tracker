@@ -43,6 +43,11 @@ export function stubSteam(): MockInstance {
   });
 }
 
+/** Makes every lookup a miss, so each request in a test builds its own page. */
+export function stubEmptyCache(): void {
+  vi.spyOn(caches.default, "match").mockResolvedValue(undefined);
+}
+
 /**
  * Asserts the stub was actually reached.
  *

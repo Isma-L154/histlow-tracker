@@ -9,7 +9,7 @@
 
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { serve } from "./serve.ts";
-import { APP_ID, GAME_NAME, expectBuilt, stubSteam } from "./steam-stub.ts";
+import { APP_ID, GAME_NAME, expectBuilt, stubEmptyCache, stubSteam } from "./steam-stub.ts";
 
 const BASE = "https://howtoachieve.cloudils.com";
 
@@ -123,6 +123,7 @@ describe("HEAD", () => {
     vi.restoreAllMocks();
 
     const asked = stubSteam();
+    stubEmptyCache();
     const head = await ask("HEAD", "/game/367520");
 
     // The title tag, not the bare name: the shipped shell offers Hollow Knight

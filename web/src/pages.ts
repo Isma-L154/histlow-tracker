@@ -9,6 +9,7 @@ import { describeGame } from "./preview.ts";
 import { prerenderGame } from "./game-body.ts";
 import { cardArt } from "./art.ts";
 import { localise, pageCacheKey } from "./language.ts";
+import { key } from "./edge-cache.ts";
 
 /** Translates an asset response if it is HTML, and passes anything else through. */
 export async function translated(response: Response, language: string): Promise<Response> {
@@ -50,16 +51,22 @@ export async function gamePage(
   const page = `${url.origin}/game/${appId}`;
 
   const cache = caches.default;
-  const hit = await cache.match(pageCacheKey(appId, language));
-  if (hit) return hit;
+  const canonical = pageCacheKey(appId, language);
+  const cacheKey = key(url, canonical, env);
+  const hit = await cache.match(cacheKey);
+  if (hit) return forBrowser(hit, env);
 
   let game: GameAchievements | null = null;
+  let complete = true;
   try {
     game = await steamClient(env).gameAchievements(appId, null);
   } catch (error) {
     // An unknown id is a normal answer. Anything else is the operator's to know,
     // and nobody else would ever report it.
-    if (!unknownGame(error)) logFailure("game page lookup failed", error);
+    if (!unknownGame(error)) {
+      complete = false;
+      logFailure("game page lookup failed", error);
+    }
   }
 
   let described: string;
@@ -86,12 +93,24 @@ export async function gamePage(
   const response = new Response(described, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      // `private`: a shared cache's copy would be right for one language only.
-      "Cache-Control": `private, max-age=${env.CACHE_SECONDS}`,
+      // Kept nowhere when Steam failed: the next reader may find it working.
+      "Cache-Control": complete ? `public, s-maxage=${env.CACHE_SECONDS}` : "private, no-store",
       Vary: "Accept-Language",
     },
   });
+  if (!complete) return response;
 
-  ctx.waitUntil(cache.put(pageCacheKey(appId, language), response.clone()));
+  ctx.waitUntil(cache.put(cacheKey, response.clone()));
+  return forBrowser(response, env);
+}
+
+/**
+ * The stored page as a reader receives it. The edge cache silently refuses a
+ * `private` response, so the copy it holds cannot carry the header the browser
+ * needs: anybody else's shared cache would be right for one language only.
+ */
+function forBrowser(stored: Response, env: Env): Response {
+  const response = new Response(stored.body, stored);
+  response.headers.set("Cache-Control", `private, max-age=${env.CACHE_SECONDS}`);
   return response;
 }

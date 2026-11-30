@@ -10,8 +10,9 @@
  * the document as it leaves.
  */
 
-import { describe, expect, it, vi, afterEach } from "vitest";
+import { describe, expect, it, vi, afterEach, beforeEach } from "vitest";
 import { serve } from "./serve.ts";
+import { stubEmptyCache } from "./steam-stub.ts";
 
 const APP = 367520;
 const BASE = "https://howtoachieve.cloudils.com";
@@ -59,6 +60,10 @@ async function card(): Promise<Record<string, string>> {
   }
   return tags;
 }
+
+beforeEach(() => {
+  stubEmptyCache();
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
