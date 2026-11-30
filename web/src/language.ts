@@ -82,9 +82,9 @@ function localiseMarkup(html: string, language: string): string {
 }
 
 /**
- * Where a rendered game page is cached. The language is in the key because
- * Cloudflare's cache ignores `Vary: Accept-Language`.
+ * The canonical path a rendered game page is cached under. The language is in
+ * it because Cloudflare's cache ignores `Vary: Accept-Language`.
  */
 export function pageCacheKey(appId: number, language: string): string {
-  return `https://page.invalid/game/v3/${appId}/${language}`;
+  return `/page/${appId}/${language}`;
 }
