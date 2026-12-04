@@ -101,6 +101,10 @@ describe("the site links to its games", () => {
     expect(listed.sort()).toEqual([...hero].sort());
   });
 
+  it("leaves the legal pages out of the sitemap", () => {
+    expect(sitemap).not.toMatch(/<loc>[^<]*\/(terms|privacy)<\/loc>/);
+  });
+
   it.each(PAGES)("%s links the parent site from its footer", (_name, html) => {
     const footer = /<footer[^>]*>[\s\S]*?<\/footer>/.exec(html)![0];
     expect(footer).toContain('href="https://cloudils.com/"');
