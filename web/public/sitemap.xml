@@ -7,6 +7,10 @@
   test/shell.test.ts keeps this list and those links the same set. Listing
   Steam's whole catalogue would be inventing URLs nobody can arrive at, and
   spending the Steam key's quota having them crawled.
+
+  The legal pages stay out too: Google crawls them and declines to index them,
+  so listing them only fills Search Console's "Crawled - currently not
+  indexed". The footer still links to them.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -38,17 +42,5 @@
     <lastmod>2026-11-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://howtoachieve.cloudils.com/privacy</loc>
-    <lastmod>2026-08-27</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://howtoachieve.cloudils.com/terms</loc>
-    <lastmod>2026-08-27</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
   </url>
 </urlset>
